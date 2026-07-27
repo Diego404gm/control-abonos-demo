@@ -1,0 +1,293 @@
+<div class="grid grid-cols-12 gap-8">
+    <!-- KPIs -->
+    <div class="col-span-12 lg:col-span-6 xl:col-span-3">
+        <div class="card mb-0">
+            <div class="flex justify-between mb-4">
+                <div>
+                    <span class="block text-muted-color font-medium mb-4">Ingresos del Mes</span>
+                    <div class="text-surface-900 dark:text-surface-0 font-medium text-xl">$45,280</div>
+                </div>
+                <div class="flex items-center justify-center bg-blue-100 dark:bg-blue-400/10 rounded-border"
+                    style="width:2.5rem;height:2.5rem">
+                    <i class="pi pi-dollar text-blue-500 !text-xl"></i>
+                </div>
+            </div>
+            <span class="text-green-500 font-medium">+12% </span>
+            <span class="text-muted-color">vs mes anterior</span>
+        </div>
+    </div>
+
+    <div class="col-span-12 lg:col-span-6 xl:col-span-3">
+        <div class="card mb-0">
+            <div class="flex justify-between mb-4">
+                <div>
+                    <span class="block text-muted-color font-medium mb-4">Órdenes del Mes</span>
+                    <div class="text-surface-900 dark:text-surface-0 font-medium text-xl">187</div>
+                </div>
+                <div class="flex items-center justify-center bg-orange-100 dark:bg-orange-400/10 rounded-border"
+                    style="width:2.5rem;height:2.5rem">
+                    <i class="pi pi-check-circle text-orange-500 !text-xl"></i>
+                </div>
+            </div>
+            <span class="text-green-500 font-medium">+8% </span>
+            <span class="text-muted-color">vs mes anterior</span>
+        </div>
+    </div>
+
+    <div class="col-span-12 lg:col-span-6 xl:col-span-3">
+        <div class="card mb-0">
+            <div class="flex justify-between mb-4">
+                <div>
+                    <span class="block text-muted-color font-medium mb-4">Clientes Activos</span>
+                    <div class="text-surface-900 dark:text-surface-0 font-medium text-xl">1,245</div>
+                </div>
+                <div class="flex items-center justify-center bg-cyan-100 dark:bg-cyan-400/10 rounded-border"
+                    style="width:2.5rem;height:2.5rem">
+                    <i class="pi pi-users text-cyan-500 !text-xl"></i>
+                </div>
+            </div>
+            <span class="text-green-500 font-medium">+15% </span>
+            <span class="text-muted-color">vs mes anterior</span>
+        </div>
+    </div>
+
+    <div class="col-span-12 lg:col-span-6 xl:col-span-3">
+        <div class="card mb-0">
+            <div class="flex justify-between mb-4">
+                <div>
+                    <span class="block text-muted-color font-medium mb-4">Emergencias Hoy</span>
+                    <div class="text-surface-900 dark:text-surface-0 font-medium text-xl">8</div>
+                </div>
+                <div class="flex items-center justify-center bg-red-100 dark:bg-red-400/10 rounded-border"
+                    style="width:2.5rem;height:2.5rem">
+                    <i class="pi pi-exclamation-triangle text-red-500 !text-xl"></i>
+                </div>
+            </div>
+            <span class="text-red-500 font-medium">2 pendientes</span>
+            <span class="text-muted-color"> de asignar</span>
+        </div>
+    </div>
+
+    <!-- Gráfico de Ingresos -->
+    <div class="col-span-12 xl:col-span-8">
+        <div class="card mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <div class="font-semibold text-xl">Ingresos por Servicio</div>
+                <div class="flex gap-2">
+                    <button pButton type="button" label="Mes" class="p-button-sm p-button-outlined"
+                        [class.p-button-primary]="periodo === 'mes'"
+                        (click)="periodo = 'mes'; actualizarDatos()"></button>
+                    <button pButton type="button" label="Año" class="p-button-sm p-button-outlined"
+                        [class.p-button-primary]="periodo === 'año'"
+                        (click)="periodo = 'año'; actualizarDatos()"></button>
+                </div>
+            </div>
+            <p-chart type="bar" [data]="chartData" [options]="chartOptions" class="h-64"></p-chart>
+        </div>
+    </div>
+
+    <!-- Gráfico de Pastel -->
+    <div class="col-span-12 xl:col-span-4">
+        <div class="card mb-8">
+            <div class="font-semibold text-xl mb-4">Distribución por Categoría</div>
+            <div style="height: 280px;">
+                <p-chart type="pie" [data]="pieChartData" [options]="pieChartOptions" style="height: 100%;"></p-chart>
+            </div>
+        </div>
+    </div>
+
+    <!-- Últimas Órdenes -->
+    <div class="col-span-12 xl:col-span-8">
+        <div class="card mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <div class="font-semibold text-xl">Últimas Órdenes de Trabajo</div>
+                <button pButton type="button" label="Ver Todas" icon="pi pi-arrow-right" iconPos="right"
+                    class="p-button-text"></button>
+            </div>
+            <p-table [value]="ordenes" [tableStyle]="{ 'min-width': '50rem' }">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Orden #</th>
+                        <th>Cliente</th>
+                        <th>Servicio</th>
+                        <th>Técnico</th>
+                        <th>Monto</th>
+                        <th>Estado</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-orden>
+                    <tr>
+                        <td><span class="font-semibold">{{orden.numero}}</span></td>
+                        <td>
+                            <div class="flex flex-col">
+                                <span class="font-medium">{{orden.cliente}}</span>
+                                <span class="text-muted-color text-sm">{{orden.direccion}}</span>
+                            </div>
+                        </td>
+                        <td>{{orden.servicio}}</td>
+                        <td>
+                            <div class="flex items-center gap-2">
+                                <i class="pi pi-user text-muted-color"></i>
+                                <span>{{orden.tecnico}}</span>
+                            </div>
+                        </td>
+                        <td><span class="font-semibold">\${{orden.monto}}</span></td>
+                        <td>
+                            <p-tag [value]="orden.estado" [severity]="getEstadoOrdenSeverity(orden.estado)">
+                            </p-tag>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <!-- Calendario de Citas -->
+    <div class="col-span-12 xl:col-span-4">
+        <div class="card mb-8">
+            <div class="font-semibold text-xl mb-6">Citas de Hoy</div>
+            <ul class="list-none p-0 m-0">
+                <li class="flex items-start py-4 border-b border-surface" *ngFor="let cita of citas">
+                    <div class="flex items-center justify-center bg-primary text-white rounded-border font-semibold"
+                        style="width: 3.5rem; height: 3.5rem; min-width: 3.5rem;">
+                        <div class="text-center">
+                            <div class="text-xs">{{cita.hora}}</div>
+                            <div class="text-sm">{{cita.periodo}}</div>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="font-medium text-surface-900 dark:text-surface-0">{{cita.cliente}}</div>
+                        <div class="text-muted-color text-sm mt-1">
+                            <i class="pi pi-wrench mr-1"></i>{{cita.servicio}}
+                        </div>
+                        <div class="text-muted-color text-sm mt-1">
+                            <i class="pi pi-map-marker mr-1"></i>{{cita.direccion}}
+                        </div>
+                    </div>
+                    <div>
+                        <p-tag [value]="cita.estado" [severity]="getCitaSeverity(cita.estado)" styleClass="text-xs">
+                        </p-tag>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Servicios Populares -->
+    <div class="col-span-12 xl:col-span-6">
+        <div class="card mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <div class="font-semibold text-xl">Servicios Más Solicitados</div>
+                <div>
+                    <button pButton type="button" icon="pi pi-ellipsis-v"
+                        class="p-button-rounded p-button-text p-button-plain" (click)="menu.toggle($event)"></button>
+                    <p-menu #menu [popup]="true" [model]="menuItems"></p-menu>
+                </div>
+            </div>
+            <ul class="list-none p-0 m-0">
+                <li class="flex flex-col mb-6" *ngFor="let servicio of servicios">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-surface-900 dark:text-surface-0 font-medium">{{servicio.nombre}}</span>
+                        <span class="{{servicio.color}} font-semibold">{{servicio.cantidad}}</span>
+                    </div>
+                    <div class="text-muted-color text-sm mb-3">{{servicio.categoria}}</div>
+                    <div class="flex items-center gap-4">
+                        <div class="bg-surface-300 dark:bg-surface-500 rounded-border overflow-hidden flex-1"
+                            style="height: 8px">
+                            <div class="{{servicio.barColor}} h-full" [style.width]="servicio.porcentaje + '%'"></div>
+                        </div>
+                        <span class="{{servicio.color}} font-medium text-sm">{{servicio.porcentaje}}%</span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Estado de Técnicos -->
+    <div class="col-span-12 xl:col-span-6">
+        <div class="card mb-8">
+            <div class="font-semibold text-xl mb-6">Estado de Técnicos</div>
+            <ul class="list-none p-0 m-0">
+                <li class="flex items-center py-4 border-b border-surface" *ngFor="let tecnico of tecnicos">
+                    <div class="relative">
+                        <p-avatar [label]="tecnico.iniciales"
+                            [style]="{'background-color': tecnico.avatarColor, 'color': '#ffffff'}" shape="circle"
+                            size="large">
+                        </p-avatar>
+                        <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white"
+                            [class]="tecnico.disponible ? 'bg-green-500' : 'bg-red-500'">
+                        </span>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="font-medium text-surface-900 dark:text-surface-0">{{tecnico.nombre}}</div>
+                        <div class="text-muted-color text-sm mt-1">{{tecnico.ubicacion}}</div>
+                    </div>
+                    <div class="text-right">
+                        <p-tag [value]="tecnico.estado" [severity]="getEstadoTecnicoSeverity(tecnico.estado)"
+                            styleClass="text-xs">
+                        </p-tag>
+                        <div class="text-muted-color text-xs mt-2">
+                            {{tecnico.ordenesHoy}} órdenes hoy
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Inventario -->
+    <div class="col-span-12">
+        <div class="card">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <div class="font-semibold text-xl">Inventario de Materiales</div>
+                    <div class="text-muted-color text-sm mt-1">Alertas de stock bajo</div>
+                </div>
+                <button pButton type="button" label="Gestionar Inventario" icon="pi pi-cog"
+                    class="p-button-outlined"></button>
+            </div>
+            <p-table [value]="productos" [tableStyle]="{ 'min-width': '60rem' }">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Stock Actual</th>
+                        <th>Stock Mínimo</th>
+                        <th>Nivel</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-producto>
+                    <tr>
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <i class="{{producto.icono}} text-2xl text-primary"></i>
+                                <span class="font-medium">{{producto.nombre}}</span>
+                            </div>
+                        </td>
+                        <td>{{producto.categoria}}</td>
+                        <td><span class="font-semibold">{{producto.stockActual}}</span></td>
+                        <td>{{producto.stockMinimo}}</td>
+                        <td style="width: 200px">
+                            <p-progressBar [value]="producto.nivelPorcentaje" [showValue]="false"
+                                [style]="{'height': '8px'}">
+                            </p-progressBar>
+                        </td>
+                        <td>
+                            <p-tag [value]="producto.estado" [severity]="getEstadoInventarioSeverity(producto.estado)">
+                            </p-tag>
+                        </td>
+                        <td>
+                            <button pButton type="button" icon="pi pi-shopping-cart"
+                                class="p-button-rounded p-button-text"
+                                [class.p-button-warning]="producto.estado === 'Stock Bajo'"
+                                [class.p-button-danger]="producto.estado === 'Crítico'" pTooltip="Reabastecer">
+                            </button>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>

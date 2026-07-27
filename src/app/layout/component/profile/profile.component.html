@@ -1,0 +1,16 @@
+<div class="flex flex-col gap-4">
+    <div>
+        <!-- Info del usuario -->
+        <div class="pb-3 border-b border-surface">
+            <div class="flex-1 text-surface-950 dark:text-surface-0 font-semibold">{{ name }}</div>
+            <div class="text-sm text-surface-500 dark:text-white/64">{{ email }}</div>
+        </div>
+
+        <!-- Cerrar sesión -->
+        <div class="flex items-center gap-3 mt-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-surface-800 p-2 rounded transition"
+            (click)="onLogout()">
+            <i class="pi pi-sign-out text-red-500"></i>
+            <span class="text-red-500">Cerrar sesión</span>
+        </div>
+    </div>
+</div>

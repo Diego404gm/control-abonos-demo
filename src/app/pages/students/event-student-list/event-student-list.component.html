@@ -1,0 +1,146 @@
+<p-toast />
+<p-confirmDialog />
+
+<!-- LISTADO DE ESTUDIANTES DEL EVENTO -->
+<div class="flex flex-col gap-6 w-full">
+    <!-- Filtros -->
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="flex items-center justify-between p-4 border-b">
+                <div>
+                    <h5 class="m-0 text-xl font-semibold">Filtros</h5>
+                    <p *ngIf="eventoNombre" class="text-sm text-gray-500 mt-1">
+                        Evento: {{ eventoNombre }}
+                    </p>
+                </div>
+
+                <div class="flex gap-2">
+                    <p-button label="Buscar" icon="pi pi-search" styleClass="p-button-sm" (click)="buscarEstudiantes()"
+                        [loading]="loading" />
+
+                    <p-button label="Limpiar" icon="pi pi-filter-slash" severity="secondary" styleClass="p-button-sm"
+                        (click)="limpiarFiltros()" />
+                </div>
+            </div>
+        </ng-template>
+
+
+        <ng-template pTemplate="content">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="flex flex-col gap-2">
+                    <label for="matricula" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Matrícula
+                    </label>
+                    <input pInputText [(ngModel)]="filtroMatricula" placeholder="Buscar por matrícula..."
+                        (keyup.enter)="buscarEstudiantes()" (ngModelChange)="onSearchInput()" />
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="nombre" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Nombre
+                    </label>
+                    <input pInputText [(ngModel)]="filtroNombre" placeholder="Buscar por nombre..."
+                        (keyup.enter)="buscarEstudiantes()" (ngModelChange)="onSearchInput()"/>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="grupo" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Grupo
+                    </label>
+                    <input pInputText [(ngModel)]="filtroGrupo" placeholder="Ej. 6A, 6B..."
+                        (keyup.enter)="buscarEstudiantes()" (ngModelChange)="onSearchInput()"/>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="estado" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Estado
+                    </label>
+                    <p-select [(ngModel)]="filtroEstado" [options]="estados" optionLabel="label" optionValue="value"
+                        placeholder="--Seleccionar--" appendTo="body" [style]="{'width': '100%'}" 
+                        (ngModelChange)="onEstadoChange()"/>
+                </div>
+            </div>
+        </ng-template>
+    </p-card>
+</div>
+
+<!-- Lista de Estudiantes -->
+<div class="flex flex-col gap-6 w-full mt-5">
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="flex items-center justify-between p-4 border-b">
+                <h5 class="m-0 text-xl font-semibold">Estudiantes </h5>
+                <div class="flex gap-2">
+                    <p-button label="Registrar Estudiante" icon="pi pi-user-plus" severity="success"
+                        styleClass="p-button-sm" (click)="registrarEstudiante()" />
+                </div>
+            </div>
+        </ng-template>
+
+        <p-table [value]="estudiantes" [tableStyle]="{ 'width': '100%' }" [paginator]="true" [rows]="pageSize"
+            [totalRecords]="totalRecords" [lazy]="true" (onLazyLoad)="onPageChange($event)"
+            [rowsPerPageOptions]="[10, 20, 50]"
+            currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} estudiantes"
+            [showCurrentPageReport]="true" [loading]="loading">
+
+            <!-- Header -->
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>Matrícula</th>
+                    <th>Nombre</th>
+                    <th>Grupo</th>
+                    <!-- <th>Paquete</th> -->
+                    <th>Total Orden</th>
+                    <th>Abonado</th>
+                    <th>Saldo Pendiente</th>
+                    <th>Estado</th>
+                    <th style="width: 150px">Acciones</th>
+                </tr>
+            </ng-template>
+
+            <!-- Body -->
+            <ng-template pTemplate="body" let-estudiante>
+                <tr>
+                    <td>{{ estudiante.registrationNumber }}</td>
+                    <td>{{ estudiante.fullName }}</td>
+                    <td>{{ estudiante.group }}</td>
+                    <!-- <td>{{ estudiante.packageName || 'N/A' }}</td> -->
+                    <td>{{ estudiante.totalOrder | currency:'USD':'symbol':'1.2-2' }}</td>
+                    <td>{{ estudiante.paidAmount | currency:'USD':'symbol':'1.2-2' }}</td>
+                    <td>{{ estudiante.pendingBalance | currency:'USD':'symbol':'1.2-2' }}</td>
+                    <td>
+                        <p-tag [value]="getEstadoLabel(estudiante)"
+                            [severity]="estudiante.pendingBalance === 0 ? 'success' : 'danger'">
+                        </p-tag>
+                    </td>
+                    <td class="flex gap-2 justify-left">
+                        <!-- Botón Ver Orden -->
+                        <p-button icon="pi pi-eye" [outlined]="true" styleClass="p-button-sm" severity="info"
+                            pTooltip="Ver orden" tooltipPosition="top" (click)="verOrden(estudiante)" />
+                        <!-- Botón Editar -->
+                        <p-button icon="pi pi-pencil" [outlined]="true" styleClass="p-button-sm" severity="warn"
+                            pTooltip="Editar" tooltipPosition="top" (click)="editarEstudiante(estudiante)" />
+                        <!-- Botón Eliminar -->
+                        <p-button icon="pi pi-trash" [outlined]="true" styleClass="p-button-sm" severity="danger"
+                            pTooltip="Eliminar" tooltipPosition="top" (click)="eliminarEstudiante(estudiante)" />
+                    </td>
+                </tr>
+            </ng-template>
+
+            <!-- Empty message -->
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="9" class="text-center p-4">
+                        <div class="flex flex-col items-center gap-3">
+                            <i class="pi pi-users" style="font-size: 3rem; color: var(--text-color-secondary)"></i>
+                            <p class="text-lg text-gray-500 dark:text-gray-400">No hay estudiantes registrados</p>
+                            <p class="text-sm text-gray-400 dark:text-gray-500">
+                                Haz clic en "Registrar Estudiante" para comenzar
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-card>
+</div>

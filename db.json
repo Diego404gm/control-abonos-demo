@@ -1,0 +1,64 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "name": "Diego",
+      "email": "diego@example.com"
+    },
+    {
+      "id": "2",
+      "name": "Ana",
+      "email": "ana@example.com"
+    }
+  ],
+  "posts": [
+    {
+      "id": "111c",
+      "title": "aa33",
+      "body": "aaA",
+      "userId": "2"
+    },
+    {
+      "id": "6e06",
+      "title": "DIEGOAA",
+      "body": "DIEGOAA",
+      "userId": "2"
+    },
+    {
+      "id": "452c",
+      "title": "hola",
+      "body": "hola",
+      "userId": 1
+    },
+    {
+      "id": "6aa9",
+      "title": "hola",
+      "body": "aa",
+      "userId": 1
+    },
+    {
+      "id": "3c7b",
+      "title": "TITO",
+      "body": "TITO",
+      "userId": 1
+    },
+    {
+      "id": "3ef6",
+      "title": "chingas a tu madre",
+      "body": "chingas a tu madre",
+      "userId": 1
+    },
+    {
+      "id": "e32e",
+      "title": "hola",
+      "body": "hola",
+      "userId": 1
+    },
+    {
+      "id": "c0ef",
+      "title": "BIENVENIDO",
+      "body": "HOLA",
+      "userId": 1
+    }
+  ]
+}

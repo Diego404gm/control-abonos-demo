@@ -1,0 +1,145 @@
+<!-- REGISTRAR ABONO -->
+<p-toast />
+<div class="flex flex-col gap-6 w-full">
+    <!-- Información de la Orden (Resumen) -->
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="p-4 border-b ">
+                <h5 class="m-0 text-xl font-semibold">
+                    <i class="pi pi-dollar mr-2"></i>
+                    Registrar Abono
+                </h5>
+            </div>
+        </ng-template>
+
+        <ng-template pTemplate="content">
+            <!-- Resumen del estudiante -->
+            <div class="mb-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <h6 class="font-semibold text-lg mb-3">Información del Estudiante</h6>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <span class="font-semibold">Matrícula:</span>
+                        <span class="ml-2">{{ orden.matricula }}</span>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Nombre:</span>
+                        <span class="ml-2">{{ orden.nombre }}</span>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Grupo:</span>
+                        <span class="ml-2">{{ orden.grupo }}</span>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Saldo Pendiente:</span>
+                        <span class="ml-2 text-red-600 dark:text-red-400 font-bold">
+                            {{ orden.saldoPendiente | currency:'USD':'symbol':'1.2-2' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario de Abono -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                <div class="flex flex-col gap-2 md:col-span-2">
+                    <label for="monto" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Monto <span class="text-red-500">*</span>
+                    </label>
+                    <p-inputNumber [(ngModel)]="abono.monto" mode="currency" currency="USD" locale="en-US"
+                        placeholder="0.00" [style]="{'width': '100%'}" [min]="0.01" [max]="orden.saldoPendiente" />
+                    <small class="text-gray-500 dark:text-gray-400">
+                        Máximo: {{ orden.saldoPendiente | currency:'USD':'symbol':'1.2-2' }}
+                    </small>
+                </div>
+
+                <div class="flex flex-col gap-2 md:col-span-2">
+                    <label for="folioExterno" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Folio Externo <span class="text-red-500">*</span>
+                    </label>
+                    <input pInputText id="folioExterno" [(ngModel)]="abono.folioExterno"
+                        placeholder="Ej. ABN-2024-001, RECIBO-123, etc." class="w-full" />
+                    <small class="text-gray-500 dark:text-gray-400">
+                        Número de recibo, ticket o referencia del pago
+                    </small>
+                </div>
+
+                <div class="flex flex-col gap-2 md:col-span-2">
+                    <label for="fechaPago" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Fecha/Hora Real del Pago <span class="text-red-500">*</span>
+                    </label>
+                    <p-calendar [(ngModel)]="abono.fechaPago" [showTime]="true" [showSeconds]="false"
+                        dateFormat="dd/mm/yy" hourFormat="24" appendTo="body" showIcon="true"
+                        [style]="{'width': '100%'}" placeholder="Seleccionar fecha y hora" [maxDate]="fechaActual" />
+                    <small class="text-gray-500 dark:text-gray-400">
+                        Fecha y hora en que se realizó el pago (no puede ser futura)
+                    </small>
+                </div>
+
+                <div class="flex flex-col gap-2 md:col-span-2">
+                    <label for="notas" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Notas (Opcional)
+                    </label>
+                    <textarea pInputTextarea id="notas" [(ngModel)]="abono.notas" rows="3"
+                        placeholder="Información adicional sobre el pago..." class="w-full"></textarea>
+                </div>
+            </div>
+        </ng-template>
+    </p-card>
+</div>
+
+<!-- Resumen del Abono -->
+<div class="flex flex-col gap-6 w-full mt-5">
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="p-4 border-b">
+                <h5 class="m-0 text-xl font-semibold">Resumen del Abono</h5>
+            </div>
+        </ng-template>
+
+        <ng-template pTemplate="content">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Saldo Actual -->
+                <div class="p-6 bg-red-50 dark:bg-red-900/20 rounded-lg border-2 border-red-500 text-center">
+                    <p class="text-sm font-semibold text-red-700 dark:text-red-300 mb-2">SALDO ACTUAL</p>
+                    <p class="text-2xl font-bold text-red-900 dark:text-red-100">
+                        {{ orden.saldoPendiente | currency:'USD':'symbol':'1.2-2' }}
+                    </p>
+                </div>
+
+                <!-- Abono a Registrar -->
+                <div class="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 border-blue-500 text-center">
+                    <p class="text-sm font-semibold text-blue-700 dark:text-blue-300 mb-2">ABONO A REGISTRAR</p>
+                    <p class="text-2xl font-bold text-blue-900 dark:text-blue-100">
+                        {{ abono.monto || 0 | currency:'USD':'symbol':'1.2-2' }}
+                    </p>
+                </div>
+
+                <!-- Nuevo Saldo -->
+                <div class="p-6 rounded-lg border-2 text-center" [ngClass]="getNuevoSaldo() > 0 
+                                ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-500' 
+                                : 'bg-green-50 dark:bg-green-900/20 border-green-500'">
+                    <p class="text-sm font-semibold mb-2" [ngClass]="getNuevoSaldo() > 0 
+                                  ? 'text-yellow-700 dark:text-yellow-300' 
+                                  : 'text-green-700 dark:text-green-300'">
+                        NUEVO SALDO
+                    </p>
+                    <p class="text-2xl font-bold" [ngClass]="getNuevoSaldo() > 0 
+                                  ? 'text-yellow-900 dark:text-yellow-100' 
+                                  : 'text-green-900 dark:text-green-100'">
+                        {{ getNuevoSaldo() | currency:'USD':'symbol':'1.2-2' }}
+                    </p>
+                    <p class="text-xs mt-2" *ngIf="getNuevoSaldo() === 0"
+                        [ngClass]="'text-green-700 dark:text-green-300'">
+                        ¡LIQUIDADO!
+                    </p>
+                </div>
+            </div>
+        </ng-template>
+    </p-card>
+</div>
+
+<!-- Botones de Acción -->
+<div class="flex justify-end gap-3 mt-5">
+    <p-button label="Cancelar" icon="pi pi-times" severity="secondary" [outlined]="true" (click)="cancelar()" />
+    <p-button label="Guardar Abono" icon="pi pi-check" severity="success" (click)="guardarAbono()"
+        [loading]="guardando" />
+</div>

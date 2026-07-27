@@ -1,0 +1,189 @@
+<p-toast />
+<!-- REGISTRAR ESTUDIANTE -->
+<div class="flex flex-col gap-6 w-full">
+    <!-- Información del Estudiante -->
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="flex items-center justify-between p-4 border-b">
+                <div>
+                    <h5 class="m-0 text-xl font-semibold">
+                        {{ isEditMode ? 'Editar Estudiante' : 'Información del Estudiante' }}
+                    </h5>
+                    <p *ngIf="eventoNombre" class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        Evento: {{ eventoNombre }}
+                    </p>
+                </div>
+            </div>
+        </ng-template>
+
+        <ng-template pTemplate="content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="flex flex-col gap-2">
+                    <label for="matricula" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Matrícula <span class="text-red-500">*</span>
+                    </label>
+                    <input pInputText id="matricula" [(ngModel)]="estudiante.matricula" placeholder="Ej. 2024001"
+                        class="w-full" (keypress)="soloNumeros($event)" />
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="grupo" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Grupo <span class="text-red-500">*</span>
+                    </label>
+                    <input id="grupo" type="text" pInputText [(ngModel)]="estudiante.grupo"
+                        placeholder="Ingrese el grupo (ej: A, B, C)" class="w-full" />
+                </div>
+
+                <div class="flex flex-col gap-2 md:col-span-2">
+                    <label for="nombreCompleto" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Nombre Completo <span class="text-red-500">*</span>
+                    </label>
+                    <input pInputText id="nombreCompleto" [(ngModel)]="estudiante.nombreCompleto"
+                        placeholder="Ej. Juan Pérez García" class="w-full" />
+                </div>
+            </div>
+        </ng-template>
+    </p-card>
+</div>
+
+<!-- Selección de Paquete -->
+<div class="flex flex-col gap-6 w-full mt-5">
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="flex items-center justify-between p-4 border-b">
+                <h5 class="m-0 text-xl font-semibold">Paquete</h5>
+            </div>
+        </ng-template>
+
+        <ng-template pTemplate="content">
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <label for="paquete" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Seleccionar Paquete <span class="text-red-500">*</span>
+                    </label>
+                    <p-select [(ngModel)]="paqueteSeleccionado" [options]="paquetesDisponibles" optionLabel="nombre"
+                        placeholder="--Seleccionar paquete--" appendTo="body" [style]="{'width': '100%'}"
+                        (onChange)="onPaqueteChange()">
+                        <ng-template pTemplate="selectedItem" let-paquete>
+                            <div class="flex items-center gap-2" *ngIf="paquete">
+                                <span>{{ paquete.nombre }} - {{ paquete.precio | currency:'USD':'symbol':'1.2-2'
+                                    }}</span>
+                            </div>
+                        </ng-template>
+                        <ng-template let-paquete pTemplate="item">
+                            <div class="flex flex-col">
+                                <span class="font-semibold">{{ paquete.nombre }} - {{ paquete.precio |
+                                    currency:'USD':'symbol':'1.2-2' }}</span>
+                                <span class="text-sm text-gray-500">{{ paquete.descripcion }}</span>
+                            </div>
+                        </ng-template>
+                    </p-select>
+                </div>
+
+                <!-- Mostrar detalles del paquete seleccionado -->
+                <div *ngIf="paqueteSeleccionado"
+                    class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <p class="font-semibold text-blue-900 dark:text-blue-100 mb-2">Detalles del paquete:</p>
+                    <p class="text-sm text-blue-800 dark:text-blue-200">{{ paqueteSeleccionado.descripcion }}</p>
+                    <p class="text-lg font-bold text-blue-900 dark:text-blue-100 mt-3">
+                        Precio: {{ paqueteSeleccionado.precio | currency:'USD':'symbol':'1.2-2' }}
+                    </p>
+                </div>
+            </div>
+        </ng-template>
+    </p-card>
+</div>
+
+<!-- Invitados Extra (Opcional) -->
+<div class="flex flex-col gap-6 w-full mt-5">
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="flex items-center justify-between p-4 border-b">
+                <h5 class="m-0 text-xl font-semibold">Invitados Extra (Opcional)</h5>
+                <div class="flex gap-2">
+                    <p-button label="Agregar Invitado" icon="pi pi-user-plus" severity="info" styleClass="p-button-sm"
+                        (click)="agregarInvitado()" />
+                </div>
+            </div>
+        </ng-template>
+
+        <p-table [value]="invitados" [tableStyle]="{ 'width': '100%' }">
+
+            <!-- Header -->
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>Nombre del Invitado</th>
+                    <th>Parentesco</th>
+                    <th>Costo</th>
+                    <th style="width: 80px">Acciones</th>
+                </tr>
+            </ng-template>
+
+            <!-- Body -->
+            <ng-template pTemplate="body" let-invitado let-i="rowIndex">
+                <tr>
+                    <td>
+                        <input pInputText [(ngModel)]="invitado.nombre" placeholder="Nombre completo" class="w-full" />
+                    </td>
+                    <td>
+                        <input pInputText [(ngModel)]="invitado.parentesco" placeholder="Ej. Padre, Madre, Hermano"
+                            class="w-full" />
+                    </td>
+                    <td>
+                        <p-inputNumber [(ngModel)]="invitado.costo" mode="currency" currency="USD" locale="en-US"
+                            [style]="{'width': '100%'}" (onInput)="calcularTotal()" />
+                    </td>
+                    <td class="text-center">
+                        <p-button icon="pi pi-trash" [rounded]="true" [outlined]="true" severity="danger"
+                            pTooltip="Eliminar" tooltipPosition="top" (click)="eliminarInvitado(i)" />
+                    </td>
+                </tr>
+            </ng-template>
+
+            <!-- Empty message -->
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="4" class="text-center p-4">
+                        <p class="text-gray-500 dark:text-gray-400">No hay invitados extra agregados</p>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-card>
+</div>
+
+<!-- Resumen de la Orden -->
+<div class="flex flex-col gap-6 w-full mt-5">
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="p-4 border-b">
+                <h5 class="m-0 text-xl font-semibold">Resumen de la Orden</h5>
+            </div>
+        </ng-template>
+
+        <ng-template pTemplate="content">
+            <div class="flex flex-col gap-3">
+                <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-800 rounded">
+                    <span class="font-semibold">Paquete Principal:</span>
+                    <span>{{ paqueteSeleccionado?.precio || 0 | currency:'USD':'symbol':'1.2-2' }}</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-800 rounded">
+                    <span class="font-semibold">Invitados Extra ({{ invitados.length }}):</span>
+                    <span>{{ totalInvitados | currency:'USD':'symbol':'1.2-2' }}</span>
+                </div>
+                <div
+                    class="flex justify-between items-center p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg border-2 border-blue-500">
+                    <span class="text-xl font-bold text-blue-900 dark:text-blue-100">TOTAL:</span>
+                    <span class="text-2xl font-bold text-blue-900 dark:text-blue-100">{{ totalOrden |
+                        currency:'USD':'symbol':'1.2-2' }}</span>
+                </div>
+            </div>
+        </ng-template>
+    </p-card>
+</div>
+
+<!-- Botones de Acción -->
+<div class="flex justify-end gap-3 mt-5">
+    <p-button label="Cancelar" icon="pi pi-times" severity="secondary" [outlined]="true" (click)="cancelar()" />
+    <p-button label="Guardar y Crear Orden" icon="pi pi-save" severity="success" (click)="guardarEstudiante()" />
+</div>

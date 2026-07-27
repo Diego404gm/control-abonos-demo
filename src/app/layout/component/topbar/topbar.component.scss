@@ -1,0 +1,15 @@
+.layout-topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem; 
+}
+
+.logo-image {
+    width: 45px;  
+    height: 55px;
+    object-fit: contain; 
+}
+
+.layout-topbar-logo svg {
+    display: none;
+}

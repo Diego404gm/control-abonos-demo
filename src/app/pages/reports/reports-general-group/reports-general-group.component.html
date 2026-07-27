@@ -1,0 +1,95 @@
+<!-- REPORTES -->
+<!-- Opciones de Descarga -->
+<div class="flex flex-col gap-6 w-full mt-5">
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="p-4 border-b">
+                <h5 class="m-0 text-xl font-semibold">Descargar Reportes</h5>
+            </div>
+        </ng-template>
+
+        <ng-template pTemplate="content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Reporte por Grupo -->
+                <div
+                    class="flex flex-col gap-4 p-6 bg-green-50 dark:bg-green-900/20 rounded-lg border-2 border-green-500">
+                    <div class="flex items-center gap-3">
+                        <i class="pi pi-users text-green-600 text-3xl"></i>
+                        <div>
+                            <h6 class="text-lg font-semibold text-green-900 dark:text-green-100 mb-1">
+                                Reporte por Grupo
+                            </h6>
+                            <p class="text-sm text-green-700 dark:text-green-300">
+                                Descarga el reporte de un grupo específico
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3 mt-4">
+                        <label for="grupoSeleccionado" class="font-semibold text-base text-gray-900 dark:text-white">
+                            Seleccionar Grupo
+                        </label>
+                        <p-select [(ngModel)]="grupoSeleccionado" [options]="grupos" optionLabel="label"
+                            optionValue="value" placeholder="--Seleccionar grupo--" appendTo="body" [loading]="loadingGrupos"
+                            [style]="{'width': '100%'}" />
+                    </div>
+
+                    <div class="mt-4">
+                        <p-button label="Descargar Excel por Grupo" icon="pi pi-download" severity="success"
+                            styleClass="w-full" [disabled]="!grupoSeleccionado" (click)="descargarReportePorGrupo()"
+                            [loading]="descargandoGrupo" />
+                    </div>
+
+                    <div
+                        class="mt-2 p-3 bg-white dark:bg-gray-800 rounded border border-green-200 dark:border-green-700">
+                        <p class="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">Incluye:</p>
+                        <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                            <li>• Evento y Grupo</li>
+                            <li>• Matrícula y Nombre</li>
+                            <li>• Paquete(s) detallados</li>
+                            <li>• Total, Abonado, Saldo</li>
+                            <li>• Estatus (Liquidado / Con saldo)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Reporte General -->
+                <div class="flex flex-col gap-4 p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 border-blue-500">
+                    <div class="flex items-center gap-3">
+                        <i class="pi pi-chart-bar text-blue-600 text-3xl"></i>
+                        <div>
+                            <h6 class="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-1">
+                                Reporte General
+                            </h6>
+                            <p class="text-sm text-blue-700 dark:text-blue-300">
+                                Descarga el reporte completo del evento
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3 mt-4">
+                        <p class="text-sm text-gray-700 dark:text-gray-300">
+                            Este reporte incluye todos los estudiantes del evento ordenados por estado de pago.
+                        </p>
+                    </div>
+
+                    <div class="mt-4">
+                        <p-button label="Descargar Excel General" icon="pi pi-download" severity="primary"
+                            styleClass="w-full" (click)="descargarReporteGeneral()" [loading]="descargandoGeneral" />
+                    </div>
+
+                    <div class="mt-6 p-3 bg-white dark:bg-gray-800 rounded border border-blue-200 dark:border-blue-700">
+                        <p class="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">Incluye:</p>
+                        <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                            <li>• Evento</li>
+                            <li>• Matrícula, Nombre y Grupo</li>
+                            <li>• Total, Abonado, Saldo</li>
+                            <li>• Fecha de liquidación (si aplica)</li>
+                            <li>• Ordenado: Liquidados primero</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </ng-template>
+    </p-card>
+</div>

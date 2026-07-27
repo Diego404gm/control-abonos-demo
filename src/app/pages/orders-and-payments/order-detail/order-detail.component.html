@@ -1,0 +1,213 @@
+<!-- DETALLE DE ORDEN -->
+<p-toast />
+<p-confirmDialog />
+
+<div class="flex flex-col gap-6 w-full">
+    <!-- Encabezado -->
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="p-4 border-b ">
+                <h5 class="m-0 text-xl font-semibold">
+                    Estado de Cuenta - Orden
+                </h5>
+            </div>
+        </ng-template>
+
+        <ng-template pTemplate="content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Información del Estudiante -->
+                <div class="flex flex-col gap-4">
+                    <h6 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Información del Estudiante</h6>
+
+                    <div class="flex flex-col gap-3">
+                        <div class="flex items-center gap-2">
+                            <i class="pi pi-id-card text-blue-600"></i>
+                            <span class="font-semibold">Matrícula:</span>
+                            <span>{{ orden.matricula }}</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <i class="pi pi-user text-blue-600"></i>
+                            <span class="font-semibold">Nombre:</span>
+                            <span>{{ orden.nombre }}</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <i class="pi pi-users text-blue-600"></i>
+                            <span class="font-semibold">Grupo:</span>
+                            <span>{{ orden.grupo }}</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <i class="pi pi-calendar text-blue-600"></i>
+                            <span class="font-semibold">Evento:</span>
+                            <span>{{ orden.evento }}</span>
+                        </div>
+
+                        <div class="flex items-center gap-2" *ngIf="orden.fechaLiquidacion">
+                            <i class="pi pi-check-circle text-green-600"></i>
+                            <span class="font-semibold">Fecha de liquidación:</span>
+                            <span class="text-green-600 font-semibold">
+                                {{ orden.fechaLiquidacion | date:'dd/MM/yyyy HH:mm' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información del Paquete -->
+                <div class="flex flex-col gap-4">
+                    <h6 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Paquete Asignado</h6>
+
+                    <div class="flex flex-col gap-3">
+                        <div class="flex items-center gap-2">
+                            <i class="pi pi-box text-green-600"></i>
+                            <span class="font-semibold">Paquete:</span>
+                            <span>{{ orden.paquete }}</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <i class="pi pi-dollar text-green-600"></i>
+                            <span class="font-semibold">Precio Paquete:</span>
+                            <span>{{ orden.precioPaquete | currency:'USD':'symbol':'1.2-2' }}</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <i class="pi pi-users text-green-600"></i>
+                            <span class="font-semibold">¿Tiene invitados extras?</span>
+                            <span>{{ orden.tieneInvitados ? 'Sí' : 'No' }}</span>
+                        </div>
+
+                        <div class="flex items-center gap-2" *ngIf="orden.tieneInvitados">
+                            <i class="pi pi-hashtag text-green-600"></i>
+                            <span class="font-semibold">¿Cuántos?</span>
+                            <span>{{ orden.cantidadInvitados }} invitado(s)</span>
+                        </div>
+
+                        <div class="flex items-center gap-2" *ngIf="orden.tieneInvitados">
+                            <i class="pi pi-dollar text-green-600"></i>
+                            <span class="font-semibold">Costo invitados:</span>
+                            <span>{{ orden.costoInvitados | currency:'USD':'symbol':'1.2-2' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </ng-template>
+    </p-card>
+</div>
+
+<!-- Resumen Financiero -->
+<div class="flex flex-col gap-6 w-full mt-5">
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="p-4 border-b">
+                <h5 class="m-0 text-xl font-semibold">Resumen Financiero</h5>
+            </div>
+        </ng-template>
+
+        <ng-template pTemplate="content">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Total -->
+                <div class="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-2 border-blue-500 text-center">
+                    <p class="text-sm font-semibold text-blue-700 dark:text-blue-300 mb-2">TOTAL</p>
+                    <p class="text-3xl font-bold text-blue-900 dark:text-blue-100">
+                        {{ orden.total | currency:'USD':'symbol':'1.2-2' }}
+                    </p>
+                </div>
+
+                <!-- Abonado -->
+                <div class="p-6 bg-green-50 dark:bg-green-900/20 rounded-lg border-2 border-green-500 text-center">
+                    <p class="text-sm font-semibold text-green-700 dark:text-green-300 mb-2">ABONADO</p>
+                    <p class="text-3xl font-bold text-green-900 dark:text-green-100">
+                        {{ orden.abonado | currency:'USD':'symbol':'1.2-2' }}
+                    </p>
+                </div>
+
+                <!-- Saldo Pendiente -->
+                <div class="p-6 rounded-lg border-2 text-center" [ngClass]="orden.saldoPendiente > 0 
+                                ? 'bg-red-50 dark:bg-red-900/20 border-red-500' 
+                                : 'bg-gray-50 dark:bg-gray-800 border-gray-500'">
+                    <p class="text-sm font-semibold mb-2" [ngClass]="orden.saldoPendiente > 0 
+                                ? 'text-red-700 dark:text-red-300' 
+                                : 'text-gray-700 dark:text-gray-300'">
+                        SALDO PENDIENTE
+                    </p>
+                    <p class="text-3xl font-bold" [ngClass]="orden.saldoPendiente > 0 
+                                ? 'text-red-900 dark:text-red-100' 
+                                : 'text-gray-900 dark:text-gray-100'">
+                        {{ orden.saldoPendiente | currency:'USD':'symbol':'1.2-2' }}
+                    </p>
+                </div>
+            </div>
+        </ng-template>
+    </p-card>
+</div>
+
+<!-- Tabla de Abonos -->
+<div class="flex flex-col gap-6 w-full mt-5">
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="flex items-center justify-between p-4 border-b">
+                <h5 class="m-0 text-xl font-semibold">Historial de Abonos</h5>
+                <div class="flex gap-2">
+                    <p-button *ngIf="orden.saldoPendiente > 0" label="Registrar Abono" icon="pi pi-dollar"
+                        severity="success" styleClass="p-button-sm" (click)="registrarAbono()" />
+                </div>
+            </div>
+        </ng-template>
+
+        <p-table [value]="abonos" [tableStyle]="{ 'width': '100%' }" [paginator]="true" [rows]="10"
+            [rowsPerPageOptions]="[10, 20, 50]"
+            currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} abonos"
+            [showCurrentPageReport]="true">
+
+            <!-- Header -->
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>ID Interno</th>
+                    <th>Folio Externo</th>
+                    <th>Monto</th>
+                    <th>Fecha/Hora del Pago</th>
+                    <th>Fecha/Hora de Registro</th>
+                    <th>Acciones</th>
+                </tr>
+            </ng-template>
+
+            <!-- Body -->
+            <ng-template pTemplate="body" let-abono>
+                <tr>
+                    <td>{{ abono.idInterno }}</td>
+                    <td>{{ abono.folioExterno }}</td>
+                    <td class="font-semibold text-green-600 dark:text-green-400">
+                        {{ abono.monto | currency:'USD':'symbol':'1.2-2' }}
+                    </td>
+                    <td>{{ abono.fechaPago | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>{{ abono.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>
+                        <p-button icon="pi pi-trash" severity="danger" [text]="true" pTooltip="Eliminar abono"
+                            (click)="eliminarAbono(abono)" />
+                    </td>
+                </tr>
+            </ng-template>
+
+            <!-- Empty message -->
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="5" class="text-center p-4">
+                        <div class="flex flex-col items-center gap-3">
+                            <i class="pi pi-inbox" style="font-size: 3rem; color: var(--text-color-secondary)"></i>
+                            <p class="text-lg text-gray-500 dark:text-gray-400">No hay abonos registrados</p>
+                            <p class="text-sm text-gray-400 dark:text-gray-500">El saldo está completamente pendiente
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-card>
+</div>
+
+<!-- Botón de Acción Principal -->
+<div class="flex justify-end gap-3 mt-5">
+    <p-button label="Volver" icon="pi pi-arrow-left" severity="secondary" [outlined]="true" size="large"
+        (click)="volver()" />
+</div>

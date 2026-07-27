@@ -1,0 +1,154 @@
+<!-- BÚSQUEDA RÁPIDA DE ORDEN -->
+<div class="flex flex-col gap-6 w-full">
+    <!-- Búsqueda -->
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="flex items-center justify-between p-4 border-b">
+                <h5 class="m-0 text-xl font-semibold">Búsqueda Rápida de Orden</h5>
+            </div>
+        </ng-template>
+
+        <ng-template pTemplate="content">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex flex-col gap-2">
+                    <label for="tipoBusqueda" class="font-semibold text-base text-gray-900 dark:text-white">
+                        Buscar por
+                    </label>
+                    <p-select [(ngModel)]="tipoBusqueda" [options]="tiposBusqueda" optionLabel="label"
+                        optionValue="value" placeholder="--Seleccionar--" appendTo="body" [style]="{'width': '100%'}" />
+                </div>
+
+                <div class="flex flex-col gap-2 md:col-span-2">
+                    <label for="busqueda" class="font-semibold text-base text-gray-900 dark:text-white">
+                        {{ getTipoBusquedaLabel() }}
+                    </label>
+                    <div class="flex gap-2">
+                        <input pInputText id="busqueda" [(ngModel)]="terminoBusqueda"
+                            [placeholder]="getTipoBusquedaPlaceholder()" class="w-full" (keyup.enter)="buscar()" />
+                        <p-button label="Buscar" icon="pi pi-search" (click)="buscar()"
+                            [disabled]="!tipoBusqueda || !terminoBusqueda" />
+                    </div>
+                </div>
+            </div>
+        </ng-template>
+    </p-card>
+</div>
+
+<!-- Resultados -->
+<div class="flex flex-col gap-6 w-full mt-5" *ngIf="mostrarResultados">
+    <p-card>
+        <ng-template pTemplate="header">
+            <div class="flex items-center justify-between p-4 border-b">
+                <h5 class="m-0 text-xl font-semibold">Resultados</h5>
+            </div>
+        </ng-template>
+
+        <p-table [value]="resultados" [tableStyle]="{ 'width': '100%' }" selectionMode="single"
+            [(selection)]="ordenSeleccionada" (onRowSelect)="onOrdenSelect($event)" dataKey="id">
+
+            <!-- Header -->
+            <ng-template pTemplate="header">
+                <tr>
+                    <th style="width: 3rem"></th>
+                    <th>Matrícula</th>
+                    <th>Nombre</th>
+                    <th>Grupo</th>
+                    <th>Resumen de Saldo</th>
+                </tr>
+            </ng-template>
+
+            <!-- Body -->
+            <ng-template pTemplate="body" let-resultado>
+                <tr [pSelectableRow]="resultado">
+                    <td>
+                        <p-tableRadioButton [value]="resultado" />
+                    </td>
+                    <td>{{ resultado.matricula }}</td>
+                    <td>{{ resultado.nombre }}</td>
+                    <td>{{ resultado.grupo }}</td>
+                    <td>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-sm">Total: {{ resultado.totalOrden | currency:'USD':'symbol':'1.2-2'
+                                }}</span>
+                            <span class="text-sm">Abonado: {{ resultado.abonado | currency:'USD':'symbol':'1.2-2'
+                                }}</span>
+                            <span class="text-sm font-semibold"
+                                [ngClass]="resultado.saldoPendiente > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'">
+                                Saldo: {{ resultado.saldoPendiente | currency:'USD':'symbol':'1.2-2' }}
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+
+            <!-- Empty message -->
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="5" class="text-center p-4">
+                        <div class="flex flex-col items-center gap-3">
+                            <i class="pi pi-search" style="font-size: 3rem; color: var(--text-color-secondary)"></i>
+                            <p class="text-lg text-gray-500 dark:text-gray-400">No se encontraron resultados</p>
+                            <p class="text-sm text-gray-400 dark:text-gray-500">Intenta con otro criterio de búsqueda
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-card>
+</div>
+
+<!-- Modal de Confirmación Visual -->
+<p-dialog [(visible)]="mostrarDialogConfirmacion" [modal]="true" [style]="{width: '600px'}" [closable]="false"
+    [header]="'Confirmación Visual'">
+
+    <ng-template pTemplate="header">
+        <div class="flex items-center gap-2 text-yellow-900 dark:text-yellow-100">
+            <i class="pi pi-exclamation-triangle text-2xl"></i>
+            <span class="text-xl font-semibold">Confirmación Visual</span>
+        </div>
+    </ng-template>
+
+    <div class="flex flex-col items-center gap-6 p-4" *ngIf="ordenSeleccionada">
+        <div class="text-center">
+            <p class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                ¿Es {{ ordenSeleccionada.nombre }}?
+            </p>
+            <div class="flex flex-col gap-2 mt-4 text-left bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                <p class="text-lg">
+                    <span class="font-semibold">Matrícula:</span>
+                    {{ ordenSeleccionada.matricula }}
+                </p>
+                <p class="text-lg">
+                    <span class="font-semibold">Grupo:</span>
+                    {{ ordenSeleccionada.grupo }}
+                </p>
+                <p class="text-lg">
+                    <span class="font-semibold">Total Orden:</span>
+                    {{ ordenSeleccionada.totalOrden | currency:'USD':'symbol':'1.2-2' }}
+                </p>
+                <p class="text-lg">
+                    <span class="font-semibold">Abonado:</span>
+                    {{ ordenSeleccionada.abonado | currency:'USD':'symbol':'1.2-2' }}
+                </p>
+                <p class="text-lg">
+                    <span class="font-semibold">Saldo Pendiente:</span>
+                    <span
+                        [ngClass]="ordenSeleccionada.saldoPendiente > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'">
+                        {{ ordenSeleccionada.saldoPendiente | currency:'USD':'symbol':'1.2-2' }}
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <p-button label="No, buscar otra" icon="pi pi-times" severity="secondary" [outlined]="true"
+                (click)="cancelarSeleccion()" />
+            <p-button label="Continuar a Orden" icon="pi pi-arrow-right" severity="info" (click)="continuarAOrden()" />
+            <p-button *ngIf="ordenSeleccionada && ordenSeleccionada.saldoPendiente > 0" label="Registrar Abono"
+                icon="pi pi-dollar" severity="success" (click)="registrarAbono()" />
+        </div>
+    </ng-template>
+</p-dialog>
