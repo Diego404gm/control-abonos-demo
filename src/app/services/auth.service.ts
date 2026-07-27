@@ -41,30 +41,44 @@ export class AuthService {
     });
   }
 
-  login(_: LoginData): Observable<LoginResponse> {
+  login(data: LoginData): Observable<LoginResponse> {
 
-    this.limpiarSesionLocal();
+  this.limpiarSesionLocal();
 
-    // Usuario Demo
-    const usuario: LoginResponse = {
-      token: 'demo-token',
-      refreshToken: 'demo-refresh-token',
-      nombre: 'Usuario Demo',
-      correo: 'demo@demo.com',
-      fotoPerfil: ''
-    };
-
-    localStorage.setItem('token', usuario.token);
-    localStorage.setItem('refreshToken', usuario.refreshToken);
-
-    this.userService.setUser({
-      nombre: usuario.nombre,
-      correo: usuario.correo,
-      fotoPerfil: usuario.fotoPerfil
-    });
-
-    return of(usuario);
+  if (
+    data.correo !== 'demo@demo.com' ||
+    data.contraseña !== '123456'
+  ) {
+    return throwError(() => ({
+      error: {
+        result: 'Correo o contraseña incorrectos'
+      }
+    }));
   }
+
+
+  const usuario: LoginResponse = {
+    token: 'demo-token',
+    refreshToken: 'demo-refresh-token',
+    nombre: 'Usuario Demo',
+    correo: 'demo@demo.com',
+    fotoPerfil: ''
+  };
+
+
+  localStorage.setItem('token', usuario.token);
+  localStorage.setItem('refreshToken', usuario.refreshToken);
+
+
+  this.userService.setUser({
+    nombre: usuario.nombre,
+    correo: usuario.correo,
+    fotoPerfil: usuario.fotoPerfil
+  });
+
+
+  return of(usuario);
+}
 
   refreshToken(): Observable<any> {
     return of({
