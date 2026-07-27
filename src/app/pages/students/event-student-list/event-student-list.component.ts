@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core'; 
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
@@ -13,7 +13,7 @@ import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
-import { Subject, Subscription } from 'rxjs'; 
+import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { StudentService, StudentDTO } from '../../../services/student.service';
 import { EventService } from '../../../services/event.service';
@@ -87,8 +87,7 @@ export class EventStudentListComponent implements OnInit {
 
   ngOnInit(): void {
     this.searchSubscription = this.searchSubject.pipe(
-      debounceTime(400), // Espera 1 segundo de inactividad
-      //distinctUntilChanged() // Opcional: evita buscar si el valor no cambió (requeriría pasar el valor, aquí lo hacemos simple)
+      debounceTime(400), 
     ).subscribe(() => {
       this.buscarEstudiantes();
     });
@@ -103,18 +102,15 @@ export class EventStudentListComponent implements OnInit {
     });
   }
 
-  // 2. Método que será llamado con cada tecla (keyup)
   onSearchInput(): void {
     this.searchSubject.next();
   }
 
-  // 3. Método para cuando cambia el select de estado (búsqueda inmediata o con debounce, tú decides. Aquí la hacemos con el subject para usar el debounce, o directo)
   onEstadoChange(): void {
-    this.buscarEstudiantes(); // Si quieres que sea inmediato al cambiar el select
-    // this.searchSubject.next(); // Si prefieres que también pase por el debounce
+    this.buscarEstudiantes(); 
   }
 
-  // 4. Limpiar la suscripción para evitar memory leaks
+ 
   ngOnDestroy(): void {
     if (this.searchSubscription) {
       this.searchSubscription.unsubscribe();
@@ -156,6 +152,8 @@ export class EventStudentListComponent implements OnInit {
     this.loading = true;
 
     const offset = this.currentPage * this.pageSize;
+    
+    console.log('EVENTO ID ANTES DE BUSCAR:', this.eventoId);
 
     this.studentService.getStudents(
       this.eventoId,
@@ -168,6 +166,8 @@ export class EventStudentListComponent implements OnInit {
       this.filtroEstado ?? undefined
     ).subscribe({
       next: (response) => {
+
+  console.log('RESPUESTA STUDENTS:', response);
         this.estudiantes = response.records.map(student => ({
           studentId: student.studentId,
           registrationNumber: student.registrationNumber || '',
@@ -221,28 +221,22 @@ export class EventStudentListComponent implements OnInit {
     }
   }
 
-  verOrden(estudiante: Estudiante): void {
-    
-    this.searchState.tipoBusqueda = '';
-    this.searchState.terminoBusqueda = '';
-    this.searchState.resultados = [];
-    this.searchState.mostrarResultados = false;
+ verOrden(estudiante: Estudiante): void {
 
-    this.searchState.filtroMatricula = this.filtroMatricula;
-    this.searchState.filtroNombre = this.filtroNombre;
-    this.searchState.filtroGrupo = this.filtroGrupo;
-    this.searchState.filtroEstado = this.filtroEstado;
-    this.searchState.currentPage = this.currentPage;
+  this.messageService.add({
+    severity: 'info',
+    summary: `Orden del estudiante`,
+    detail: `
+      Nombre : ${estudiante.fullName}
+      Paquete: ${estudiante.packageName}
+      Total: $${estudiante.totalOrder}
+      Abonado: $${estudiante.paidAmount}
+      Saldo: $${estudiante.pendingBalance}
+    `,
+    life: 6000
+  });
 
-    this.orderService.getOrderByStudent(estudiante.studentId!).subscribe({
-      next: (data) => {
-        this.router.navigate(['/app/orders-and-payments/order-detail', data.orderId]);
-      },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener la orden' });
-      }
-    });
-  }
+}
 
   editarEstudiante(estudiante: Estudiante): void {
     this.router.navigate(['/app/students/register-student', this.eventoId, estudiante.studentId]);
@@ -295,9 +289,9 @@ export class EventStudentListComponent implements OnInit {
     });
   }
 
-getEstadoSeverity(estudiante: Estudiante): "success" | "warning" | "danger" | "info" | "secondary" | "contrast" | undefined {
+  getEstadoSeverity(estudiante: Estudiante): "success" | "warning" | "danger" | "info" | "secondary" | "contrast" | undefined {
     return estudiante.pendingBalance === 0 ? 'success' : 'danger';
-}
+  }
 
   getEstadoLabel(estudiante: Estudiante): string {
     return estudiante.pendingBalance === 0 ? 'Liquidado' : 'Con saldo';

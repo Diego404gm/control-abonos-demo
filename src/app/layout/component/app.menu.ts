@@ -55,16 +55,16 @@ export class AppMenu {
                     }
                 ]
             },
-            {
-                label: 'Órdenes y Pagos',
-                icon: 'pi pi-fw pi-briefcase',
-                routerLink: ['/billing'],
-                items: [
-                    {
-                        label: 'Búsqueda Rápida de Orden',
-                        icon: 'pi pi-fw pi-plus-circle',
-                        routerLink: ['/app/orders-and-payments/quick-order-search']
-                    },
+            // {
+            //     label: 'Órdenes y Pagos',
+            //     icon: 'pi pi-fw pi-briefcase',
+            //     routerLink: ['/billing'],
+            //     items: [
+            //         {
+            //             label: 'Búsqueda Rápida de Orden',
+            //             icon: 'pi pi-fw pi-plus-circle',
+            //             routerLink: ['/app/orders-and-payments/quick-order-search']
+            //         },
                     // {
                     //     label: 'Detalle de Orden',
                     //     icon: 'pi pi-fw pi-clock',
@@ -75,20 +75,20 @@ export class AppMenu {
                     //     icon: 'pi pi-fw pi-clock',
                     //     routerLink: ['/app/orders-and-payments/register-payment']
                     // }
-                ]
-            },
-            {
-                label: 'Reportes',
-                icon: 'pi pi-fw pi-briefcase',
-                routerLink: ['/reports'],
-                items: [
-                    {
-                        label: 'Reportes',
-                        icon: 'pi pi-fw pi-chart-line',
-                        routerLink: ['/app/reports/reports-general-group']
-                    },                   
-                ]
-            },
+                // ]
+            // },
+            // {
+            //     label: 'Reportes',
+            //     icon: 'pi pi-fw pi-briefcase',
+            //     routerLink: ['/reports'],
+            //     items: [
+            //         {
+            //             label: 'Reportes',
+            //             icon: 'pi pi-fw pi-chart-line',
+            //             routerLink: ['/app/reports/reports-general-group']
+            //         },                   
+            //     ]
+            // },
         ];
     }
 }

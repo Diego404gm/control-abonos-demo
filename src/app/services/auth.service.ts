@@ -1,9 +1,7 @@
 import { Injectable, Injector } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { UserService } from './user.service';
 import { Router } from '@angular/router';
-import { environment } from '../../environments/environment';
 
 export interface RegisterData {
   nombre: string;
@@ -29,119 +27,93 @@ export interface LoginResponse {
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = `${environment.apiUrl}/users`;
 
   constructor(
-    private http: HttpClient,
     private userService: UserService,
     private injector: Injector,
     private router: Router
   ) { }
 
   register(data: RegisterData): Observable<any> {
-    return this.http.post(`${this.apiUrl}/register`, data);
-  }
-
-  login(data: LoginData): Observable<any> {
-    this.limpiarSesionLocal();
-    return this.http.post<any>(
-      `${this.apiUrl}/autenticate`,
-      {
-        email: data.correo,
-        pwd: data.contraseña
-      }
-    ).pipe(
-      tap(response => {
-        localStorage.setItem('token', response.token);
-        localStorage.setItem('refreshToken', response.refreshToken);
-      })
-    );
-  }
-
-
-  // login(data: LoginData): Observable<LoginResponse> {
-  //   this.limpiarSesionLocal();
-  //   return this.http.post<LoginResponse>(`${this.apiUrl}/login`, data).pipe(
-  //     tap(response => {
-  //       localStorage.setItem('token', response.token);
-  //       localStorage.setItem('refreshToken', response.refreshToken);
-
-  //       this.userService.setUser({
-  //         nombre: response.nombre,
-  //         correo: response.correo,
-  //         fotoPerfil: response.fotoPerfil
-  //       });
-  //     })
-  //   );
-  // }
-
-  refreshToken(): Observable<any> {
-    return this.http.post(`${this.apiUrl}/refreshToken`, {
-      tokenExpirate: localStorage.getItem('token'),
-      refreshToken: localStorage.getItem('refreshToken')
+    return of({
+      success: true,
+      message: 'Usuario registrado correctamente (Demo)'
     });
   }
 
-  // refreshToken(): Observable<any> {
-  //   const refreshToken = localStorage.getItem('refreshToken');
-  //   if (!refreshToken) {
-  //     throw new Error('No refresh token available');
-  //   }
+  login(_: LoginData): Observable<LoginResponse> {
 
-  //   return this.http.post<any>(`${this.apiUrl}/refresh`, { refreshToken }).pipe(
-  //     tap(response => {
-  //       localStorage.setItem('token', response.token);
-  //       localStorage.setItem('refreshToken', response.refreshToken);
-  //     })
-  //   );
-  // }
+    this.limpiarSesionLocal();
+
+    // Usuario Demo
+    const usuario: LoginResponse = {
+      token: 'demo-token',
+      refreshToken: 'demo-refresh-token',
+      nombre: 'Usuario Demo',
+      correo: 'demo@demo.com',
+      fotoPerfil: ''
+    };
+
+    localStorage.setItem('token', usuario.token);
+    localStorage.setItem('refreshToken', usuario.refreshToken);
+
+    this.userService.setUser({
+      nombre: usuario.nombre,
+      correo: usuario.correo,
+      fotoPerfil: usuario.fotoPerfil
+    });
+
+    return of(usuario);
+  }
+
+  refreshToken(): Observable<any> {
+    return of({
+      token: localStorage.getItem('token'),
+      refreshToken: localStorage.getItem('refreshToken')
+    });
+  }
 
   logout(): void {
     this.limpiarSesionLocal();
     this.router.navigate(['/auth/login']);
   }
 
-  // logout(): void {
-  //   this.limpiarSesionLocal();
-
-  //   const token = localStorage.getItem('token');
-  //   if (token) {
-  //     this.http.post(`${this.apiUrl}/logout`, {}).subscribe({
-  //       next: (response) => {
-  //         console.log('Logout backend exitoso:', response);
-  //       },
-  //       error: (error) => {
-  //         console.warn('No se pudo notificar al backend:', error);
-  //       }
-  //     });
-  //   }
-
-  //   //  Redirigir al login
-  //   this.router.navigate(['/auth/login']);
-  // }
-
   forgotPassword(correo: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/forgot-password`, { correo });
+    return of({
+      success: true,
+      message: 'En la versión demo no se envían correos.'
+    });
   }
 
   resetPassword(dto: { token: string; nuevaClave: string }): Observable<any> {
-    return this.http.post(`${this.apiUrl}/reset-password`, dto);
+    return of({
+      success: true,
+      message: 'Contraseña restablecida (Demo)'
+    });
   }
 
   googleLogin(idToken: string): Observable<LoginResponse> {
-    this.limpiarSesionLocal();
-    return this.http.post<LoginResponse>(`${this.apiUrl}/google-login`, { idToken }).pipe(
-      tap(response => {
-        localStorage.setItem('token', response.token);
-        localStorage.setItem('refreshToken', response.refreshToken);
 
-        this.userService.setUser({
-          nombre: response.nombre,
-          correo: response.correo,
-          fotoPerfil: response.fotoPerfil
-        });
-      })
-    );
+    this.limpiarSesionLocal();
+
+    const usuario: LoginResponse = {
+      token: 'demo-google-token',
+      refreshToken: 'demo-google-refresh',
+      nombre: 'Usuario Google Demo',
+      correo: 'google.demo@gmail.com',
+      fotoPerfil: ''
+    };
+
+    localStorage.setItem('token', usuario.token);
+    localStorage.setItem('refreshToken', usuario.refreshToken);
+
+    this.userService.setUser({
+      nombre: usuario.nombre,
+      correo: usuario.correo,
+      fotoPerfil: usuario.fotoPerfil
+    });
+
+    return of(usuario);
   }
 
   limpiarSesionLocal(): void {

@@ -1,30 +1,29 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { Observable, of } from 'rxjs';
+
 
 
 export interface GuestDTO {
-  guestId?: number;           
-  fullName?: string;         
-  relationship?: string;      
-  cost?: number;             
-  studentId?: number;        
+  guestId?: number;
+  fullName?: string;
+  relationship?: string;
+  cost?: number;
+  studentId?: number;
 }
 
 export interface StudentDTO {
-  studentId?: number;         
-  registrationNumber?: string; 
-  fullName?: string;          
-  group?: string;             
-  totalOrder?: number;        
-  paidAmount?: number;       
-  pendingBalance?: number;    
-  status?: boolean;           
-  eventId?: number;           
-  packageId?: number;         
-  packageName?: string;       
-  guests?: GuestDTO[];        
+  studentId?: number;
+  registrationNumber?: string;
+  fullName?: string;
+  group?: string;
+  totalOrder?: number;
+  paidAmount?: number;
+  pendingBalance?: number;
+  status?: boolean;
+  eventId?: number;
+  packageId?: number;
+  packageName?: string;
+  guests?: GuestDTO[];
 }
 
 export interface StudentsDTO {
@@ -38,63 +37,212 @@ export interface StudentsDTO {
   providedIn: 'root'
 })
 export class StudentService {
-  private apiUrl = `${environment.apiUrl}/student`;
 
-  constructor(private http: HttpClient) { }
 
-getStudents(
-  eventId?: number, 
-  offset: number = 0,
-  limit: number = 40,
-  search: string = '',
-  registrationNumber?: string,
-  fullName?: string,
-  group?: string,
-  status?: boolean
-): Observable<StudentsDTO> {
-  let params = new HttpParams()
-    .set('offset', offset.toString())
-    .set('limit', limit.toString());
+  constructor() {
+    this.initializeDemoData();
+  }
+  private storageKey = 'students';
 
-  if (eventId && eventId > 0) {
-    params = params.set('eventId', eventId.toString());
+  private getStorageStudents(): StudentDTO[] {
+    const data = localStorage.getItem(this.storageKey);
+
+    return data ? JSON.parse(data) : [];
   }
 
-  if (search?.trim()) {
-    params = params.set('search', search.trim());
+  private saveStorageStudents(students: StudentDTO[]): void {
+    localStorage.setItem(this.storageKey, JSON.stringify(students));
+  }
+  private initializeDemoData(): void {
+
+  if (localStorage.getItem(this.storageKey)) {
+    return;
   }
 
-  if (registrationNumber?.trim()) {
-    params = params.set('registrationNumber', registrationNumber.trim());
-  }
+  const students: StudentDTO[] = [
+    {
+      studentId: 1,
+      registrationNumber: 'A001',
+      fullName: 'Juan Pérez',
+      group: '8A',
+      totalOrder: 500,
+      paidAmount: 300,
+      pendingBalance: 200,
+      status: true,
+      eventId: 1,
+      packageId: 1,
+      packageName: 'Paquete Básico',
+      guests: []
+    },
+    {
+      studentId: 2,
+      registrationNumber: 'A002',
+      fullName: 'María López',
+      group: '8A',
+      totalOrder: 750,
+      paidAmount: 750,
+      pendingBalance: 0,
+      status: true,
+      eventId: 1,
+      packageId: 2,
+      packageName: 'Paquete Premium',
+      guests: []
+    },
+    {
+      studentId: 3,
+      registrationNumber: 'A003',
+      fullName: 'Carlos Ramírez',
+      group: '7B',
+      totalOrder: 350,
+      paidAmount: 100,
+      pendingBalance: 250,
+      status: true,
+      eventId: 1,
+      packageId: 1,
+      packageName: 'Paquete Básico',
+      guests: []
+    }
+  ];
 
-  if (fullName?.trim()) {
-    params = params.set('fullName', fullName.trim());
-  }
-
-  if (group?.trim()) {
-    params = params.set('group', group.trim());
-  }
-
-  if (status !== null && status !== undefined) {
-    params = params.set('status', status.toString());
-  }
-
-  return this.http.get<StudentsDTO>(this.apiUrl, { params });
+  this.saveStorageStudents(students);
 }
+  getStudents(
+    eventId?: number,
+    offset: number = 0,
+    limit: number = 40,
+    search: string = '',
+    registrationNumber?: string,
+    fullName?: string,
+    group?: string,
+    status?: boolean
+  ): Observable<StudentsDTO> {
+
+    let students = this.getStorageStudents();
+
+
+    
+    if (eventId && eventId > 0) {
+      students = students.filter(x => x.eventId === eventId);
+    }
+
+
+    
+    if (search.trim()) {
+      students = students.filter(x =>
+        x.fullName?.toLowerCase().includes(search.toLowerCase()) ||
+        x.registrationNumber?.toLowerCase().includes(search.toLowerCase())
+      );
+    }
+
+
+    
+    if (registrationNumber?.trim()) {
+      students = students.filter(x =>
+        x.registrationNumber?.toLowerCase()
+          .includes(registrationNumber.toLowerCase())
+      );
+    }
+
+
+    
+    if (fullName?.trim()) {
+      students = students.filter(x =>
+        x.fullName?.toLowerCase()
+          .includes(fullName.toLowerCase())
+      );
+    }
+
+
+    
+    if (group?.trim()) {
+      students = students.filter(x =>
+        x.group?.toLowerCase()
+          .includes(group.toLowerCase())
+      );
+    }
+
+
+    
+    if (status !== undefined && status !== null) {
+      students = students.filter(x =>
+        x.status === status
+      );
+    }
+
+
+    const total = students.length;
+
+
+    const records = students.slice(
+      offset,
+      offset + limit
+    );
+
+
+    return of({
+      totalRecords: total,
+      totalFiltered: total,
+      totalPage: Math.ceil(total / limit),
+      records
+    });
+  }
   getStudentById(studentId: number): Observable<StudentDTO> {
-    return this.http.get<StudentDTO>(`${this.apiUrl}/${studentId}`);
+
+    const student = this.getStorageStudents()
+      .find(x => x.studentId === studentId);
+
+    return of(student ?? {});
   }
 
   createStudent(student: StudentDTO): Observable<any> {
-    return this.http.post(this.apiUrl, student);
+
+    const students = this.getStorageStudents();
+
+    const newId =
+      students.length > 0
+        ? Math.max(...students.map(x => x.studentId ?? 0)) + 1
+        : 1;
+
+    student.studentId = newId;
+
+    student.pendingBalance =
+      (student.totalOrder ?? 0) - (student.paidAmount ?? 0);
+
+    student.guests ??= [];
+
+    students.push(student);
+
+    this.saveStorageStudents(students);
+
+    return of(student);
   }
 
   updateStudent(student: StudentDTO): Observable<any> {
-    return this.http.put(this.apiUrl, student);
+
+    const students = this.getStorageStudents();
+
+    const index = students.findIndex(x => x.studentId === student.studentId);
+
+    if (index !== -1) {
+
+      student.pendingBalance =
+        (student.totalOrder ?? 0) - (student.paidAmount ?? 0);
+
+      students[index] = student;
+
+      this.saveStorageStudents(students);
+    }
+
+    return of(student);
   }
 
   deleteStudent(studentId: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${studentId}`);
+
+    const students = this.getStorageStudents()
+      .filter(x => x.studentId !== studentId);
+
+    this.saveStorageStudents(students);
+
+    return of(true);
   }
 }
