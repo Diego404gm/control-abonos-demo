@@ -62,7 +62,7 @@ export class StudentService {
   const students: StudentDTO[] = [
     {
       studentId: 1,
-      registrationNumber: 'A001',
+      registrationNumber: '001',
       fullName: 'Juan Pérez',
       group: '8A',
       totalOrder: 500,
@@ -76,7 +76,7 @@ export class StudentService {
     },
     {
       studentId: 2,
-      registrationNumber: 'A002',
+      registrationNumber: '002',
       fullName: 'María López',
       group: '8A',
       totalOrder: 750,
@@ -90,7 +90,7 @@ export class StudentService {
     },
     {
       studentId: 3,
-      registrationNumber: 'A003',
+      registrationNumber: '003',
       fullName: 'Carlos Ramírez',
       group: '7B',
       totalOrder: 350,
